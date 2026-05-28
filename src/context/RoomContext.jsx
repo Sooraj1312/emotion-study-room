@@ -10,7 +10,8 @@ const roomThemes = {
     primaryColor: '#0f172a',
     accentColor: '#38bdf8',
     sound: 'rain.mp3',
-    description: 'Calm rain & thunder'
+    description: 'Calm rain & thunder',
+    video: '/videos/rain-loop.mp4',
   },
   space: {
     name: 'Space Room',
@@ -18,7 +19,8 @@ const roomThemes = {
     primaryColor: '#0b0f19',
     accentColor: '#a78bfa',
     sound: 'space-ambient.mp3',
-    description: 'Deep space silence'
+    description: 'Deep space silence',
+    video: '/videos/space-loop.mp4',
   },
   library: {
     name: 'Library Room',
@@ -26,15 +28,17 @@ const roomThemes = {
     primaryColor: '#3e2723',
     accentColor: '#d4a373',
     sound: 'library-ambient.mp3',
-    description: 'Old library fireplace'
+    description: 'Old library fireplace',
+    video: '/videos/library-loop.mp4',
   },
   cyber: {
     name: 'Neon Cyber Room',
     bgType: 'cyber',
-    primaryColor: '#1a0b2e',
+    primaryColor: '#1a0f2e',
     accentColor: '#f72585',
     sound: 'cyberpunk.mp3',
-    description: 'Neon city vibes'
+    description: 'Neon city vibes',
+    video: '/videos/cyber-loop.mp4',
   }
 }
 
