@@ -1,11 +1,19 @@
 import { useState, useRef, useEffect } from 'react'
+import { useRoom } from '../context/RoomContext'
 
 export default function AmbientSound({ soundFile }) {
   const [isPlaying, setIsPlaying] = useState(false)
   const audioRef = useRef(null)
+  const { volume } = useRoom()   // ← read volume from context
+
+  // Apply volume whenever it changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = volume
+    }
+  }, [volume])
 
   useEffect(() => {
-    // If component unmounts or soundFile changes, pause
     return () => {
       if (audioRef.current) {
         audioRef.current.pause()
@@ -18,7 +26,7 @@ export default function AmbientSound({ soundFile }) {
     if (!audioRef.current) {
       audioRef.current = new Audio(`/sounds/${soundFile}`)
       audioRef.current.loop = true
-      audioRef.current.volume = 0.4
+      audioRef.current.volume = volume   // set initial volume
     }
     if (isPlaying) {
       audioRef.current.pause()

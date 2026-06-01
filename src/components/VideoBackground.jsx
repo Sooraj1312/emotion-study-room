@@ -1,18 +1,17 @@
 ﻿import { useRoom } from '../context/RoomContext'
 
-export default function VideoBackground({ enabled = true }) {
-  const { currentRoom, roomThemes, currentMood } = useRoom()
+export default function VideoBackground() {
+  const { currentRoom, roomThemes, currentMood, videoEnabled } = useRoom()
   const room = roomThemes[currentRoom] || roomThemes.rain
   const videoSrc = room.video
 
-  // Mood-based CSS filter mapping
   const moodFilters = {
     calm: 'blur(2px) brightness(0.9)',
     focused: 'none',
     energetic: 'saturate(1.5) brightness(1.1)',
   }
 
-  if (!enabled || !videoSrc) {
+  if (!videoEnabled || !videoSrc) {
     return (
       <div
         className="absolute inset-0 z-0"
@@ -23,7 +22,7 @@ export default function VideoBackground({ enabled = true }) {
 
   return (
     <video
-      key={currentRoom}  // force re-mount when room changes
+      key={currentRoom}
       autoPlay
       loop
       muted

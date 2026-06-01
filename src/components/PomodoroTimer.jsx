@@ -1,15 +1,23 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRoom } from '../context/RoomContext'
 
-const WORK_TIME = 25 * 60 // 25 minutes in seconds
-const BREAK_TIME = 5 * 60
-
 export default function PomodoroTimer() {
-  const { addSession, currentRoom, currentMood } = useRoom()
+  const { addSession, currentRoom, currentMood, workDuration, breakDuration } = useRoom()
+
+  const WORK_TIME = workDuration * 60   // convert minutes to seconds
+  const BREAK_TIME = breakDuration * 60
+
   const [timeLeft, setTimeLeft] = useState(WORK_TIME)
   const [isRunning, setIsRunning] = useState(false)
   const [isBreak, setIsBreak] = useState(false)
   const intervalRef = useRef(null)
+
+  // Reset timer if durations change while timer is not running
+  useEffect(() => {
+    if (!isRunning) {
+      setTimeLeft(isBreak ? BREAK_TIME : WORK_TIME)
+    }
+  }, [workDuration, breakDuration, isBreak, isRunning, WORK_TIME, BREAK_TIME])
 
   useEffect(() => {
     if (isRunning) {
@@ -19,7 +27,7 @@ export default function PomodoroTimer() {
             clearInterval(intervalRef.current)
             if (!isBreak) {
               // Work session completed
-              addSession(25, currentRoom, currentMood) // save 25 min
+              addSession(workDuration, currentRoom, currentMood) // save actual minutes
               setIsBreak(true)
               return BREAK_TIME
             } else {
@@ -34,7 +42,7 @@ export default function PomodoroTimer() {
       clearInterval(intervalRef.current)
     }
     return () => clearInterval(intervalRef.current)
-  }, [isRunning, isBreak])
+  }, [isRunning, isBreak, WORK_TIME, BREAK_TIME, addSession, currentRoom, currentMood, workDuration])
 
   const toggleTimer = () => setIsRunning(!isRunning)
   const resetTimer = () => {

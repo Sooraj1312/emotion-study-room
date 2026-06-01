@@ -14,17 +14,18 @@ const EXPRESSION_TO_MOOD = {
 
 export default function EmotionDetector() {
   const videoRef = useRef(null)
-  const canvasRef = useRef(null)
   const [isModelLoaded, setIsModelLoaded] = useState(false)
   const [detectedExpression, setDetectedExpression] = useState('')
-  const { setCurrentMood } = useRoom()
+  const { setCurrentMood, detectorEnabled } = useRoom()
   const streamRef = useRef(null)
   const intervalRef = useRef(null)
 
-  // Load models from CDN (official face-api.js weights)
   const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models'
 
+  // Load models only if detector is enabled
   useEffect(() => {
+    if (!detectorEnabled) return
+
     const loadModels = async () => {
       try {
         await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL)
@@ -32,23 +33,25 @@ export default function EmotionDetector() {
         setIsModelLoaded(true)
       } catch (err) {
         console.error('Failed to load models:', err)
-        // fallback: maybe show an error message
       }
     }
 
     loadModels()
 
     return () => {
-      // Cleanup on unmount
+      // Cleanup when disabled or unmount
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop())
+        streamRef.current = null
       }
       if (intervalRef.current) clearInterval(intervalRef.current)
+      setIsModelLoaded(false)
     }
-  }, [])
+  }, [detectorEnabled])
 
+  // Start camera if model loaded and enabled
   useEffect(() => {
-    if (!isModelLoaded) return
+    if (!detectorEnabled || !isModelLoaded) return
 
     const startVideo = async () => {
       try {
@@ -65,13 +68,20 @@ export default function EmotionDetector() {
     }
 
     startVideo()
-  }, [isModelLoaded])
 
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop())
+        streamRef.current = null
+      }
+    }
+  }, [detectorEnabled, isModelLoaded])
+
+  // Detection loop
   useEffect(() => {
-    if (!isModelLoaded || !videoRef.current) return
+    if (!detectorEnabled || !isModelLoaded || !videoRef.current) return
 
     const onPlay = () => {
-      // Start detection loop every 500ms
       intervalRef.current = setInterval(async () => {
         if (!videoRef.current || videoRef.current.paused) return
 
@@ -82,8 +92,6 @@ export default function EmotionDetector() {
         if (detections && detections.expressions) {
           const expression = detections.expressions.asSortedArray()[0].expression
           setDetectedExpression(expression)
-
-          // Map to mood and update global state
           const mood = EXPRESSION_TO_MOOD[expression] || 'focused'
           setCurrentMood(mood)
         }
@@ -95,11 +103,12 @@ export default function EmotionDetector() {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
     }
-  }, [isModelLoaded])
+  }, [detectorEnabled, isModelLoaded, setCurrentMood])
+
+  if (!detectorEnabled) return null   // Don't render anything when disabled
 
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-center">
-      {/* Small webcam preview (optional, can hide) */}
       <div className="relative">
         <video
           ref={videoRef}
@@ -110,7 +119,6 @@ export default function EmotionDetector() {
           height="120"
           className="rounded-lg shadow-lg border-2 border-white/30"
         />
-        <canvas ref={canvasRef} className="absolute top-0 left-0" width="160" height="120" />
       </div>
       {isModelLoaded ? (
         <p className="text-xs mt-1 bg-black/60 text-white px-2 py-0.5 rounded-full">
